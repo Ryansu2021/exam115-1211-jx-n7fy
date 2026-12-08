@@ -487,7 +487,7 @@ body.proj #notep,body.aud #notep{display:none!important}
 .xc-web iframe{flex:1;width:100%;min-height:calc(var(--ph,640px) * .72);border:1px solid var(--line,#ddd);border-radius:10px;background:#fff}
 .xc-fs{align-self:flex-end;font-weight:900;border:0;border-radius:999px;padding:6px 14px;background:#1f6f5c;color:#fff;cursor:pointer}
 .xc-web iframe:fullscreen{border:0;border-radius:0}
-/*XFULL2*/ .run .rn:empty{display:none}.xfull{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2%;background:#fff;z-index:1}.xfull img{max-width:100%;max-height:100%;object-fit:contain;display:block}.xfull.xweb{padding:0}.xfull.xweb iframe{width:100%;height:100%;border:0}.xfull.xweb .xc-fs{position:absolute;right:1.2%;top:1.2%;z-index:2;font-weight:900;border:0;border-radius:999px;padding:6px 14px;background:#1f6f5c;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/*XFULL2*/ .run .rn:empty{display:none}.xfull{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2%;background:#fff;z-index:1}.xfull img{max-width:100%;max-height:100%;object-fit:contain;display:block}.xfull.xweb{padding:0}.xfull.xweb iframe{width:100%;height:100%;border:0}.xfull.xweb .xc-fs{position:absolute;right:28px;bottom:14px;z-index:2;font-weight:800;font-size:13px;border:0;border-radius:999px;padding:4px 11px;background:#1f6f5c;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.6;transition:opacity .15s}.xfull.xweb .xc-fs:hover{opacity:1}/*FSBR*/
 </style>
 
 </head><body><div id="bootld" style="position:fixed;inset:0;z-index:2147483000;background:#fbfaf6;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font:700 20px/1.5 'Noto Sans TC','PingFang TC',sans-serif;color:#1c2130"><div>📖 電子書載入中…</div><div style="font-size:14px;font-weight:400;color:#6b7280">第一次開啟約需幾秒鐘</div></div><header class="top">
@@ -1245,7 +1245,8 @@ const DEF_ORDER=['序','一','三','四','五','六','七','八','包'];
 const XIDX={}; XBANK.forEach(x=>{ XIDX[x.id]=x; });
 const XGRPS=[...new Set(XBANK.map(x=>x.g||''))];
 /*@@XHTML@@*/const XBLOB={};
-function xBlob(x){ if(XBLOB[x.id]) return XBLOB[x.id]; try{ const b=atob(x.src.split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); XBLOB[x.id]=URL.createObjectURL(new Blob([u],{type:'text/html'})); }catch(e){ XBLOB[x.id]=x.src; } return XBLOB[x.id]; }
+/*XHSHIM*/const XHSHIM='\n<scr'+'ipt>window.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a||e.defaultPrevented||a.target==="_blank")return;var h=a.getAttribute("href");e.preventDefault();try{history.pushState(null,"",h)}catch(_){}try{window.dispatchEvent(new HashChangeEvent("hashchange"))}catch(_){}var t=h.length>1&&document.getElementById(decodeURIComponent(h.slice(1)));if(t)t.scrollIntoView();});</scr'+'ipt>\n';
+function xBlob(x){ if(XBLOB[x.id]) return XBLOB[x.id]; try{ const b=atob(x.src.split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); XBLOB[x.id]=URL.createObjectURL(new Blob([u,XHSHIM],{type:'text/html'})); }catch(e){ XBLOB[x.id]=x.src; } return XBLOB[x.id]; }
 const XICO={img:'🖼',text:'📝',audio:'🎵',video:'🎬',url:'🔗',html:'🖐'};
 function xcardHTML(x){
   const h=`<div class="xc-h">${esc(x.title)}</div>`;
