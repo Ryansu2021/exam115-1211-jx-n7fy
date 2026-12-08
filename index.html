@@ -1317,7 +1317,10 @@ function buildPages(){
     if(tk.includes(key)) return; tk.push(key); tl.push(g?{g,p,c:p.k==='xcard'?1:0}:p.u); });
   if(TEACH && ax>=0 && !tl.includes(ax)) tl.push(ax);
   const H=Math.ceil(tl.length/2), LASTU=TEACH&&ax>=0?ax:seen[seen.length-1];
-  PAGES=[{k:'coverL',id:'cover'},{k:'coverR',id:'cover2'},{k:'toc',list:tl.slice(0,H),first:1,id:'toc'},{k:'toc',list:tl.slice(H),id:'toc2'},...body];
+  /*FMTOC*/const fi=body.findIndex(p=>p.title==='今天的流程'); let tocP;
+  if(fi>=0){ const f=body.splice(fi,1)[0]; tocP=[Object.assign({},f,{u:null,tocf:1,id:'toc'})]; }
+  else tocP=[{k:'toc',list:tl.slice(0,H),first:1,id:'toc'},{k:'toc',list:tl.slice(H),id:'toc2'}];
+  PAGES=[{k:'coverL',id:'cover'},{k:'coverR',id:'cover2'},...tocP,...body];
   const noCol=/*COLO*/((!TEACH&&!AFTER)||(TEACH&&PREVIEW_STU))&&!!(VIS_OV&&VIS_OV.colophon);   /* 分享版可以不放「關於這本書」（👁 分享版面板設定） */
   if((PAGES.length+(noCol?1:0))%2) PAGES.push({k:'blank',u:LASTU,id:'blank'});
   if(!noCol) PAGES.push({k:'colophon',u:LASTU,id:'colophon'});
@@ -1373,7 +1376,7 @@ function flowRows(){
     if(g||(xr&&/^Q\d+$/.test(k)&&nx===xr.xg)){
       const x=g?XIDX[k.slice(1)]:null, m=x?(x.t==='html'?15:x.t==='img'?3:2):4;
       if(xr&&xr.xg===(g||xr.xg)){ xr.m+=m; if(x) xr.ts.push(x.title); else xr.ts.push('第 '+k.slice(1)+' 題'); if(x&&x.t==='html') xr.ic='🖐'; }
-      else { xr={k,xg:g,s:t,m,lb:'補充',title:g,ts:[x.title],ic:x.t==='html'?'🖐':'',c:UCOL['庫']}; rows.push(xr); }
+      else { xr={k,xg:g,s:t,m,lb:'',title:g,ts:[x.title],ic:x.t==='html'?'🖐':'',c:UCOL['庫']}; rows.push(xr); }
       xr.ac=xr.ts.length>3?xr.ts.slice(0,3).map(s=>s.replace(/[（(].*$/,'')).join('・')+'…':xr.ts.map(s=>s.replace(/[（(].*$/,'')).join('・');
       t+=m; return; }
     xr=null;
@@ -1422,14 +1425,14 @@ function flowmap(){
 .bend.L{left:-.2em;border-right:none;border-radius:4.5em 0 0 4.5em}
 .pg.wide .fmaph .lg{justify-content:flex-start;font-size:.8em;margin-top:.2em}
 </style>`;
-  const body=R.map((r,i)=>`<div class="rail" style="--c:${r.c}"><div class="dot" data-ukey="${r.k}" style="--c:${r.c}">${i+1}</div></div><div class="cd" data-ukey="${r.k}" style="--c:${r.c};padding-bottom:.7em"><div class="hd"><span class="lb">${r.lb}</span><b>${r.title}</b><span class="ic">${r.ic}</span></div><div class="ac">${r.ac}</div></div>`).join('');
+  const body=R.map((r,i)=>`<div class="rail" style="--c:${r.c}"><div class="dot" data-ukey="${r.k}" style="--c:${r.c}">${i+1}</div></div><div class="cd" data-ukey="${r.k}" style="--c:${r.c};padding-bottom:.7em"><div class="hd">${r.lb?`<span class="lb">${r.lb}</span>`:''}<b>${r.title}</b><span class="ic">${r.ic}</span></div><div class="ac">${r.ac}</div></div>`).join('');
   const skip=off.length?`<span>略過：${off.map(k=>UNITS[UKEYS.indexOf(k)][0]).join('、')}</span>`:'';
   const lg=`<div class="lg"><span>📱 手機互動</span></div>`;/*LG1*/
   const bar=`<div class="bar">${R.map(r=>`<span style="flex:1;background:${r.c}"></span>`).join('')}</div>`;
   const NR=Math.ceil(R.length/5), PR=Math.ceil(R.length/NR);
   let sn=''; for(let r=0;r<NR;r++){ const part=R.slice(r*PR,(r+1)*PR), rev=r%2===1, lastRow=r===NR-1;
     sn+=`<div class="srow${rev?' rev':''}">`+part.map((x,j)=>{ const gi=r*PR+j;
-      return `<div class="sst${j===0?' rf':''}${j===part.length-1?' rl':''}" style="--c:${x.c}" data-ukey="${x.k}"><span class="h a"></span><span class="h b"></span><span class="dot">${gi+1}</span><div class="tx"><span class="lb">${x.lb}</span> ${x.ic}<b>${x.title}</b><div class="ac">${x.ac}</div></div></div>`; }).join('')+
+      return `<div class="sst${j===0?' rf':''}${j===part.length-1?' rl':''}" style="--c:${x.c}" data-ukey="${x.k}"><span class="h a"></span><span class="h b"></span><span class="dot">${gi+1}</span><div class="tx">${x.lb?`<span class="lb">${x.lb}</span>`:''} ${x.ic}<b>${x.title}</b><div class="ac">${x.ac}</div></div></div>`; }).join('')+
       (lastRow?'':`<div class="bend ${rev?'L':'R'}" style="--c:${part[part.length-1].c}"></div>`)+`</div>`; }
   return css+`<div class="fmap">${body}${bar}${lg}</div><div class="fmaph"><div class="snk" style="--cw:calc(100% / ${PR})">${sn}</div>${lg}</div>`;
 }
@@ -1628,7 +1631,7 @@ function pageInner(p){
   /*XFULL2*/ if(p.xk&&p.x&&p.x.t==='img') return `<div class="xfull"><img src="${p.x.src}" alt="${esc(p.x.title||'')}"></div>`;
   if(p.xk&&p.x&&p.x.t==='html') return `<div class="xfull xweb"><iframe src="${xBlob(p.x)}" title="${esc(p.x.title||'')}" allow="fullscreen; clipboard-write" allowfullscreen></iframe>`
     +`<button class="xc-fs" onclick="event.stopPropagation();const f=this.previousElementSibling;(f.requestFullscreen||f.webkitRequestFullscreen).call(f)">⛶ 全螢幕操作（Esc 回來）</button></div>`;
-  const U = p.xk ? ['',(p.x&&p.x.g)||'補充素材'] : p.u!=null ? UNITS[p.u] : null;
+  const U = p.tocf ? ['目錄','今天的流程'] : p.xk ? ['',(p.x&&p.x.g)||'補充素材'] : p.u!=null ? UNITS[p.u] : null;
   const run = U ? `<div class="run"><span class="rn">${U[0]}</span><span>${U[1]}</span></div>` : '<div class="run"><span></span><span></span></div>';
   const folio = `<div class="folio">${p.i+1}</div>`;
   let body='';
@@ -2561,7 +2564,7 @@ function status(){
   const p=PAGES[cur]||PAGES[cur-1];
   $('#pgn').textContent = single ? `${cur+1} / ${total}` : `${cur+1}–${Math.min(cur+2,total)} / ${total}`;
   const u = (PAGES[single?cur:cur+1]||{}).u ?? p.u;
-  const xc=xChap(PAGES[single?cur:cur+1]?(single?cur:cur+1):cur); $('#chap').textContent = xc ? xc : u!=null ? UNITS[u][0]+'　'+UNITS[u][1] : (cur<2?'封面':'目錄');
+  const xc=xChap(PAGES[single?cur:cur+1]?(single?cur:cur+1):cur); $('#chap').textContent = (PAGES[cur]&&PAGES[cur].tocf) ? '目錄' : xc ? xc : u!=null ? UNITS[u][0]+'　'+UNITS[u][1] : (cur<2?'封面':'目錄');
   $('#pn').textContent = '';
   $('#bPrev').disabled = cur<=0; $('#bNext').disabled = cur >= total-(single?1:2);
   try{ history.replaceState(null,'','#p'+(cur+1)); }catch(e){}
