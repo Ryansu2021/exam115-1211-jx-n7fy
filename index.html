@@ -1266,6 +1266,13 @@ function xPage(k){ const x=XIDX[k.slice(1)]; if(!x) return null; return {k:'xcar
   const isQ=q=>q&&q.gen&&/^Q\d+/.test(q.id||''); let a=i-1,b=i+1;
   while(a>=0&&isQ(P[a])) a--; while(b<P.length&&isQ(P[b])) b++;
   return g(P[a])&&g(P[a])===g(P[b])?g(P[a]):null; }
+/*TOCG*/function xGrpA(P,i){ const g=q=>q&&q.k==='xcard'&&q.x?q.x.g:null, p=P[i]; if(!p) return null; if(g(p)) return g(p);
+  const isQ=q=>q&&q.gen&&/^Q\d+/.test(q.id||''); if(!isQ(p)) return null; let a=i-1,b=i+1;
+  while(a>=0&&isQ(P[a])) a--; while(b<P.length&&isQ(P[b])) b++;
+  return g(P[a])&&g(P[a])===g(P[b])?g(P[a]):null; }
+function qGrpK(k){ const o=ROUTE.o, i=o.indexOf(k); if(i<0) return null; const isQ=x=>/^Q\d+$/.test(x), gx=x=>/^X[0-9a-f]{8}$/.test(x||'')&&XIDX[x.slice(1)]?XIDX[x.slice(1)].g:null;
+  let a=i-1,b=i+1; while(a>=0&&isQ(o[a])) a--; while(b<o.length&&isQ(o[b])) b++;
+  return gx(o[a])&&gx(o[a])===gx(o[b])?gx(o[a]):null; }
 function xThumb(x){ return x.t==='img'?`<img src="${x.src}" alt="" draggable="false">`:`<span class="xc-ico">${XICO[x.t]||'📎'}</span>`; }
 function xBankHTML(){
   return XGRPS.map(g=>`<section class="dk-z xs-sec"><h4>${esc(g||'補充素材・簡報與圖片')} <span class="dk-sub">備用牌：拖進牌組，或按按鈕插入</span></h4>
@@ -1305,8 +1312,12 @@ function buildPages(){
   const ax=UNITS.findIndex(u=>u[5]==='附錄');
   if(TEACH && ax>=0) seen.push(ax);
   TOCU=seen;
-  const H=Math.ceil(seen.length/2), LASTU=TEACH&&ax>=0?ax:seen[seen.length-1];
-  PAGES=[{k:'coverL',id:'cover'},{k:'coverR',id:'cover2'},{k:'toc',list:seen.slice(0,H),first:1,id:'toc'},{k:'toc',list:seen.slice(H),id:'toc2'},...body];
+  const tl=[], tk=[]; body.forEach((p,j)=>{ const g=xGrpA(body,j); const key=g?'g:'+g:p.u; if(key==null) return;
+    if(g){ const e=tl.find(e=>typeof e==='object'&&e.g===g); if(e){ if(p.k==='xcard') e.c++; return; } }
+    if(tk.includes(key)) return; tk.push(key); tl.push(g?{g,p,c:p.k==='xcard'?1:0}:p.u); });
+  if(TEACH && ax>=0 && !tl.includes(ax)) tl.push(ax);
+  const H=Math.ceil(tl.length/2), LASTU=TEACH&&ax>=0?ax:seen[seen.length-1];
+  PAGES=[{k:'coverL',id:'cover'},{k:'coverR',id:'cover2'},{k:'toc',list:tl.slice(0,H),first:1,id:'toc'},{k:'toc',list:tl.slice(H),id:'toc2'},...body];
   const noCol=/*COLO*/((!TEACH&&!AFTER)||(TEACH&&PREVIEW_STU))&&!!(VIS_OV&&VIS_OV.colophon);   /* 分享版可以不放「關於這本書」（👁 分享版面板設定） */
   if((PAGES.length+(noCol?1:0))%2) PAGES.push({k:'blank',u:LASTU,id:'blank'});
   if(!noCol) PAGES.push({k:'colophon',u:LASTU,id:'colophon'});
@@ -1631,7 +1642,7 @@ function pageInner(p){
     case 'xcard': body = xcardHTML(p.x); break;
     case 'slide': body = `<div class="nqslide"><img src="${NQ[p.src-1]}" alt="${esc(p.title)}" data-nqzoom="${p.src}"></div>`; break;
     case 'hero': body = `<div class="herop"><div class="hero"><div class="svgwrap">${heroSVG()}</div><div class="hc"><span>佳興國中 24 位考生</span><span>落後全市約 8 個百分點，從哪裡來？</span></div></div></div>`; break;
-    case 'toc': body = `<div class="h3">${p.first?'目錄':'&nbsp;'}</div><div class="toc">${p.list.map(n=>{const u=UNITS[n];
+    case 'toc': body = `<div class="h3">${p.first?'目錄':'&nbsp;'}</div><div class="toc">${p.list.map(n=>{ if(typeof n==='object') return `<button data-goto="${n.p.i}"><span class="no">補充</span><span class="nm">${esc(n.g)}<small>備用牌 ${n.c} 張</small></span><span class="p">p.${n.p.i+1}</span></button>`; const u=UNITS[n];
         const sec = (u[3] && isDefOrder())?`<div class="sec">${u[3]}</div>`:'';
         return `${sec}<button data-goto="${UNIT_START[n]}"><span class="no">${u[0]}</span><span class="nm">${u[1]}<small>${usub(u)}</small></span><span class="p">p.${UNIT_START[n]+1}</span></button>`}).join('')}</div>`; break;
     case 'open': body = `<div class="op-no">${U[0]}</div><h2 class="op-name">${U[1]}</h2>
@@ -2043,7 +2054,7 @@ function cardHTML(k,i,where){
     return `<div class="dk-c${here?' here':''}" data-card="${k}" data-from="${where}" style="--c:${UCOL['庫']}"><div class="dk-top"><span class="dk-no">${i+1}</span><span class="dk-lb">${esc(x.g||'備用牌')}</span><button class="dk-x" data-dx="rm" data-k="${k}" title="移出牌組（放回備用牌）">✕</button></div><div class="dk-th">${xThumb(x)}</div><b class="dk-nm">${esc(x.title||'')}</b><small>${esc(x.sub||'')}</small><div class="dk-ft">${here?'<span class="dk-here">● 現在</span>':'<span></span>'}</div></div>`; }
   if(/^Q\d+$/.test(k)){ const n=+k.slice(1), b=BANK[n]||{};
     return `<div class="dk-c${here?' here':''}" data-card="${k}" data-from="${where}" style="--c:${UCOL['庫']}">
-      <div class="dk-top"><span class="dk-no">${i+1}</span><span class="dk-lb">加題</span><button class="dk-x" data-dx="rm" data-k="${k}" title="移出牌組（放回題庫）">✕</button></div>
+      <div class="dk-top"><span class="dk-no">${i+1}</span><span class="dk-lb">${esc((where==='deck'&&qGrpK(k))||'加題')}</span><button class="dk-x" data-dx="rm" data-k="${k}" title="移出牌組（放回題庫）">✕</button></div>
       <div class="dk-th"><img src="${b.img||''}" alt="" draggable="false"></div>
       <b class="dk-nm">第 ${n} 題</b><small>${esc(b.obj||'')}</small>
       <div class="dk-ft">${here?'<span class="dk-here">● 現在</span>':`<span class="pill ${rateCls(+b.al)}">${b.al}%</span>`}<span class="mm">4′</span></div></div>`; }
