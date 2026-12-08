@@ -1341,7 +1341,7 @@ function bankPages(n){
     W(`<b>${b.obj}</b><br>佳興國中通過率 ${b.al}%（24 人中 ${b.k} 人），全市 ${b.city}%。學習內容 ${b.code}。`)]);
   const pb=tx(u,`第 ${n} 題：可能想法與追問`,[TB(['選項','待加強選的比例','可能想法'],wrong.map(o=>[o+(o===b.hot?'（最常選的錯誤選項）':''),b.lo[o]+'%',(b.mis[o]&&b.mis[o][0])||'—'])),
     TB(['',''],[['驗證追問',`「選 ${b.hot} 的同學，你是怎麼得到 ${b.hot} 的？把它代回題目檢查看看。」`],['三層證據','1 條件：圈出題目給的條件　2 關係：寫出用到的性質或式子　3 獨立：換數字再做一次']]),
-    N('現場加題：可能想法取自已審定的誘答標籤，是由選項推得的路徑，請用追問在班上確認。')]);
+    N('可能想法取自已審定的誘答標籤，是由選項推得的路徑，請用追問在班上確認。')]);
   pa.id='Q'+n+'a'; pb.id='Q'+n+'b'; pa.gen=pb.gen=1;
   return BANK_CACHE[n]=[pa,pb];
 }
@@ -1631,7 +1631,8 @@ function pageInner(p){
   /*XFULL2*/ if(p.xk&&p.x&&p.x.t==='img') return `<div class="xfull"><img src="${p.x.src}" alt="${esc(p.x.title||'')}"></div>`;
   if(p.xk&&p.x&&p.x.t==='html') return `<div class="xfull xweb"><iframe src="${xBlob(p.x)}" title="${esc(p.x.title||'')}" allow="fullscreen; clipboard-write" allowfullscreen></iframe>`
     +`<button class="xc-fs" onclick="event.stopPropagation();const f=this.previousElementSibling;(f.requestFullscreen||f.webkitRequestFullscreen).call(f)">⛶ 全螢幕操作（Esc 回來）</button></div>`;
-  const U = p.tocf ? ['目錄','今天的流程'] : p.xk ? ['',(p.x&&p.x.g)||'補充素材'] : p.u!=null ? UNITS[p.u] : null;
+  const QG = /*QRUN*/(p.gen&&typeof xChap==='function')?xChap(p.i):null;
+  const U = p.tocf ? ['目錄','今天的流程'] : p.xk ? ['',(p.x&&p.x.g)||'補充素材'] : QG ? ['',QG] : p.u!=null ? UNITS[p.u] : null;
   const run = U ? `<div class="run"><span class="rn">${U[0]}</span><span>${U[1]}</span></div>` : '<div class="run"><span></span><span></span></div>';
   const folio = `<div class="folio">${p.i+1}</div>`;
   let body='';
