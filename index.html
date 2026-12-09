@@ -1640,6 +1640,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.xfull.xhz{container-type:s
 document.head.insertAdjacentHTML('beforeend','<style>.xq{font:inherit;color:#1f6f5c;background:rgba(31,111,92,.08);border:0;border-bottom:2px dotted #1f6f5c;padding:0 .15em;margin:0;border-radius:3px;cursor:zoom-in}.xq:hover{background:rgba(31,111,92,.2)}</style>');
 /*CVORPH2*/document.head.insertAdjacentHTML('beforeend','<style>.cvx .who small{word-break:keep-all}</style>');
 /*BKWRAP*/
+/*CVH1*/
 function pageInner(p){
   /*XFULL2*/ if(p.xk&&p.x&&p.x.t==='img'){ const H=XHOT[p.x.id]; if(H) return `<div class="xfull xhz"><div class="xhw" style="--r:${H.r}"><img src="${p.x.src}" alt="${esc(p.x.title||'')}">`+H.h.map(h=>`<button class="xhot" data-z="${h[0]}" data-c="${h[1]}" title="點選放大：${h[1]}" style="left:${h[2]}%;top:${h[3]}%;width:${h[4]}%;height:${h[5]}%"></button>`).join('')+`</div></div>`;
     return `<div class="xfull"><img src="${p.x.src}" alt="${esc(p.x.title||'')}"></div>`; }
@@ -1653,7 +1654,7 @@ function pageInner(p){
   switch(p.k){
     case 'coverL': return `<div class="cov0">${coverArt()}
         <div class="cov0-in"><div class="k">115 學年度第一學期佳興國中<br>數位融入差異化教學入校陪伴${ED()}</div>
-        <h1>${esc(CFG.主標)}<span>${esc(CFG.副標)}</span></h1><div class="chalkline"></div>
+        <h1 style="word-break:keep-all">${esc(CFG.主標).replace(/(\d) (?=[^\s\d])/g,'$1&nbsp;')}<span>${esc(CFG.副標)}</span></h1><div class="chalkline"></div>
         <div class="cov0-ft"><div class="who"><span class="lb">講師：</span>${esc(CFG.講師)}<small>臺南市新課綱創思教學研發中心　專任研究教師</small></div><div class="when">${esc(CFG.日期)}<br>${esc(CFG.地點)}</div></div></div></div>`;
     case 'coverR': body = introPage(); break;
     case 'pack': { const P=packPage(); body=`<div class="h3row"><div class="h3">${P.title}</div></div>${P.items.map(blk).join('')}${tnote(p)}`; } break;
@@ -3038,7 +3039,7 @@ ${css}
   const facts=()=>{ try{ return (META.facts||[]).slice(0,3); }catch(e){ return []; } };
   function coverHTML(id,deco,p0){
     const P=parts(p0), W=`<div class="who">${esc(P.name)}<small>${esc(P.role)}</small></div>`, N=`<div class="when">${P.when}</div>`;
-    const H=`<h1>${esc(P.title)}</h1>`, S=P.sub?`<div class="sub">${esc(P.sub)}</div>`:'', K=`<div class="kk">${P.kk}</div>`;
+    const H=`<h1 style="word-break:keep-all">${esc(P.title).replace(/(\d) (?=[^\s\d])/g,'$1&nbsp;')}</h1>`, S=P.sub?`<div class="sub">${esc(P.sub)}</div>`:'', K=`<div class="kk">${P.kk}</div>`;
     const FX=facts().length?`<div class="fx">${facts().map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b><span>${esc(f[2])}</span></div>`).join('')}</div>`:'';
     const us=todayUnits(); let h='';
     if(id==='classic') h=`<div class="txt">${K}${H}${S}<div class="ln"></div></div>${FX}<div class="foot">${W}${N}</div>`;
