@@ -1639,6 +1639,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.xfull.xhz{container-type:s
 (()=>{const c=XBANK.find(x=>x.id==='929d0d85'); if(c&&c.html) c.html=c.html.replace(/(11[345])-(\d{1,2})(?!\d)/g,(m,y,n)=>IMG['Q'+y+'_'+n]?`<button class="xq" data-z="Q${y}_${n}" data-c="${y} 年第 ${n} 題" title="點選放大：${y} 年第 ${n} 題">${m}</button>`:m);})();
 document.head.insertAdjacentHTML('beforeend','<style>.xq{font:inherit;color:#1f6f5c;background:rgba(31,111,92,.08);border:0;border-bottom:2px dotted #1f6f5c;padding:0 .15em;margin:0;border-radius:3px;cursor:zoom-in}.xq:hover{background:rgba(31,111,92,.2)}</style>');
 /*CVORPH2*/document.head.insertAdjacentHTML('beforeend','<style>.cvx .who small{word-break:keep-all}</style>');
+/*BKWRAP*/
 function pageInner(p){
   /*XFULL2*/ if(p.xk&&p.x&&p.x.t==='img'){ const H=XHOT[p.x.id]; if(H) return `<div class="xfull xhz"><div class="xhw" style="--r:${H.r}"><img src="${p.x.src}" alt="${esc(p.x.title||'')}">`+H.h.map(h=>`<button class="xhot" data-z="${h[0]}" data-c="${h[1]}" title="點選放大：${h[1]}" style="left:${h[2]}%;top:${h[3]}%;width:${h[4]}%;height:${h[5]}%"></button>`).join('')+`</div></div>`;
     return `<div class="xfull"><img src="${p.x.src}" alt="${esc(p.x.title||'')}"></div>`; }
@@ -1672,13 +1673,13 @@ function pageInner(p){
     case 'blank': body = `<div class="why" style="margin:auto 0">這一頁留給你的筆記。開啟「✎ 白板」就能直接寫。</div>`; break;
     case 'colophon': body = `<div class="h3">關於這本書</div>
         <div class="why">這本電子書由研習流程改寫，一頁對應一張投影片，可以投影，也可以讓學員用手機翻閱。</div>
-        <div class="why">書中只呈現佳興國中、臺南市與全國的數字，不呈現其他學校的數字。佳興國中 115 年數學科到考 24 人，逐題數字一人之差約 4 個百分點，請當作回去看學生作答的線索。</div>
+        <div class="why">書中只呈現佳興國中、臺南市與全國的數字，不呈現其他學校的數字。佳興國中 115 年數學科到考 24 人，逐題數字一人之差約 4 個百分點，請當作回去看學生作答的線索。</div>
         <div class="why">數據來源：115 年國中教育會考數學科試題分析（全國版、臺南市縣市政府版）；非選擇題評分指引與樣卷（心測中心公告）；115 年佳興國中試題分析（國民中學版）；111–115 年臺南市各校逐題資料；串聯版會考分析工具（出題地圖、互動比較、數據導讀）。</div>
         ${(!TEACH&&MISSING.length)?`<div class="note">互動頁的連結，以研習現場的投影畫面為準。</div>`:''}
         <div class="note">操作：← → 鍵翻一頁；工具列 ⏪ ⏩ 連續快速翻頁；點書頁左右邊緣、手指左右滑動都可以翻頁。下方工具列可切換單頁／雙頁（D 鍵）、滿版閱讀（F 鍵）、開白板。點圖片可放大。</div>
         <div class="note">本書由作者蘇恭弘設計，AI 協助整理排版。</div>
         <div class="note">母版 ${esc(CFG._母版版本||'')}・場次 ${esc(CFG.場次代號||'')}</div>`; break;
-    case 'back': return `<div class="backc"><div class="t">讀懂數據，<br>是為了看見學生；</div><p>不留白，<br>是待加強學生的第一步。</p><p class="chalk">${esc(CFG.研習名稱)}</p></div>`;
+    case 'back': return `<div class="backc"><div class="t">讀懂數據，<br>是為了看見學生；</div><p>不留白，<br>是待加強學生的第一步。</p><p class="chalk" style="word-break:keep-all">${esc(CFG.研習名稱).replace(/(國中|國小|高中)(?=\S)/,'$1<wbr>')}</p></div>`;
   }
   return `${run}<div class="body">${body}</div>${folio}`;
 }
